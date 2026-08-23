@@ -49,8 +49,12 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	_build_ui()
 	resized.connect(_layout)
-	_start_session()
 	_layout()
+	# Oturum bir kare sonra baslatilir: boylece dagitim animasyonu dogru
+	# konumlardan (deste, koltuklar) yola cikar.
+	await get_tree().process_frame
+	_layout()
+	_start_session()
 
 func _exit_tree() -> void:
 	if session != null:

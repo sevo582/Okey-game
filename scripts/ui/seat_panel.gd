@@ -6,12 +6,16 @@
 class_name SeatPanel
 extends Control
 
-const PANEL_SIZE: Vector2 = Vector2(190, 74)
+const PANEL_SIZE: Vector2 = Vector2(196, 104)
+## Panelin altinda gosterilen kucuk kapali taslarin olculeri.
+const MINI_TILE: Vector2 = Vector2(11, 20)
+const MINI_STEP: float = 12.0
 
 var seat: int = 0
 var is_active: bool = false
 var is_connected_player: bool = true
 var is_ai: bool = false
+var tile_count: int = 0
 
 var _name_label: Label
 var _detail_label: Label
@@ -50,7 +54,7 @@ func update_info(info: Dictionary, active: bool) -> void:
 	_name_label.add_theme_color_override("font_color",
 		UiTheme.TEXT if is_connected_player else UiTheme.TEXT_DIM)
 
-	var tile_count: int = int(info.get("tiles", 0))
+	tile_count = int(info.get("tiles", 0))
 	var score: int = int(info.get("score", 0))
 	var status: String = "%d tas   |   %d puan" % [tile_count, score]
 	if not is_connected_player:
@@ -86,4 +90,23 @@ func _draw() -> void:
 	var strip := StyleBoxFlat.new()
 	strip.bg_color = strip_color
 	strip.set_corner_radius_all(3)
-	draw_style_box(strip, Rect2(Vector2(5, 12), Vector2(4, size.y - 24)))
+	draw_style_box(strip, Rect2(Vector2(5, 12), Vector2(4, size.y - 40)))
+
+	_draw_mini_tiles()
+
+## Oyuncunun elindeki tas sayisini kucuk kapali taslarla gosterir —
+## masaya gercek bir istaka hissi verir.
+func _draw_mini_tiles() -> void:
+	if tile_count <= 0:
+		return
+	var count: int = mini(tile_count, OkeyRules.DEALER_HAND_SIZE)
+	var total_width: float = MINI_STEP * (count - 1) + MINI_TILE.x
+	var start_x: float = (size.x - total_width) * 0.5
+	var y: float = size.y - MINI_TILE.y - 8.0
+	for i in range(count):
+		var box := StyleBoxFlat.new()
+		box.bg_color = UiTheme.TILE_BACK if is_connected_player else UiTheme.TILE_BACK.darkened(0.35)
+		box.set_corner_radius_all(3)
+		box.border_color = UiTheme.TILE_BACK_EDGE
+		box.set_border_width_all(1)
+		draw_style_box(box, Rect2(Vector2(start_x + MINI_STEP * i, y), MINI_TILE))

@@ -260,19 +260,23 @@ func _host_on_round_started(indicator_id: int) -> void:
 	_host_emit_event({"type": EVENT_DEAL, "dealer": engine.dealer_seat})
 
 func _host_on_tile_drawn(seat: int, tile_id: int, source: int) -> void:
-	# Desteden cekilen tas yalnizca sahibine acik gonderilir.
+	# Desteden cekilen tas yalnizca sahibine acik gonderilir; digerleri kapali
+	# bir tas gorur. Her oyuncuya TEK olay gider (aksi halde arayuz ayni cekis
+	# icin iki animasyon oynatirdi).
 	var public_event: Dictionary = {
 		"type": EVENT_DRAW, "seat": seat, "source": source,
 		"tile": tile_id if source == OkeyGameEngine.DrawSource.DISCARD else OkeyTile.INVALID_ID,
 	}
-	Net.send_to_all({"k": NetProtocol.G_EVENT, "event": public_event})
-	if seat == local_seat:
-		game_event.emit({"type": EVENT_DRAW, "seat": seat, "source": source, "tile": tile_id})
-	else:
-		game_event.emit(public_event)
-		if not engine.players[seat].is_ai:
-			Net.send_to(seat, {"k": NetProtocol.G_EVENT,
-				"event": {"type": EVENT_DRAW, "seat": seat, "source": source, "tile": tile_id}})
+	var private_event: Dictionary = {
+		"type": EVENT_DRAW, "seat": seat, "source": source, "tile": tile_id,
+	}
+	for target_seat in range(engine.players.size()):
+		if target_seat == local_seat or engine.players[target_seat].is_ai:
+			continue
+		Net.send_to(target_seat, {"k": NetProtocol.G_EVENT,
+			"event": private_event if target_seat == seat else public_event})
+	# Oda sahibinin kendi ekrani
+	game_event.emit(private_event if seat == local_seat else public_event)
 
 func _host_on_tile_discarded(seat: int, tile_id: int) -> void:
 	_host_emit_event({"type": EVENT_DISCARD, "seat": seat, "tile": tile_id})

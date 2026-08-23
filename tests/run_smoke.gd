@@ -27,10 +27,12 @@ func _initialize() -> void:
 ## `_initialize()` calistiktan SONRA sahne agacina eklenir.
 func _setup() -> void:
 	_ready_done = true
+	# `-- --animasyon` ile calistirilirsa animasyon kod yollari da denenir.
+	var with_animations: bool = OS.get_cmdline_user_args().has("--animasyon")
 	var settings: Node = root.get_node_or_null("GameSettings")
 	if settings != null:
-		# Animasyonlar ve ses kapali: test hizli ve sessiz calissin.
-		settings.animations_enabled = false
+		# Animasyonlar ve ses varsayilan olarak kapali: test hizli calissin.
+		settings.animations_enabled = with_animations
 		settings.sound_enabled = false
 		settings.target_score = 100  # mac erken bitmesin, elleri sayalim
 	else:

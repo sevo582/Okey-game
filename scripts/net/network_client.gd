@@ -91,6 +91,10 @@ func leave_room() -> void:
 	_set_state(State.OFFLINE)
 	left_room.emit()
 
+## Oda sahibi oyunu baslattiginda cagrilir: oda yeni katilimlara kapanir.
+func mark_room_started() -> void:
+	_send({"t": NetProtocol.T_START})
+
 ## Odadaki herkese oyun mesaji gonderir.
 func send_to_all(data: Dictionary) -> void:
 	_send({"t": NetProtocol.T_RELAY, "to": -1, "d": data})

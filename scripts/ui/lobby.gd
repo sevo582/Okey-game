@@ -114,6 +114,7 @@ func _on_start_pressed() -> void:
 func _start_game() -> void:
 	if not bool(_room.get("host", false)):
 		return
+	Net.mark_room_started()
 	Net.send_to_all({"k": NetProtocol.G_START})
 	_goto_table()
 
