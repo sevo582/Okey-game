@@ -11,6 +11,8 @@ Tek oyunculu (yapay zekaya karşı) ve **oda kodu ile çevrim içi** oynanabilir
 - Bağlantı koparsa aynı koltuğa geri dönebilme
 - Harici görsel/ses dosyası yok: taşlar, masa ve ses efektleri kod ile üretilir
 
+![Oyun masası](docs/ekran-goruntuleri/oyun-masasi.png)
+
 ---
 
 ## Hızlı başlangıç
@@ -142,6 +144,11 @@ Her dosyanın görevi:
 | `run_net_test.gd` | Oda protokolü testi (sunucu + istemciler aynı süreçte) |
 | `run_online_test.gd` | Çevrim içi oyun testi: host + uzak oyuncu + yapay zeka |
 
+### `tools/`
+| Dosya | Görevi |
+|---|---|
+| `capture_screens.gd` | Ekran görüntüsü alma aracı (arayüz değişikliklerini gözle doğrulamak için) |
+
 ---
 
 ## Testler
@@ -187,6 +194,19 @@ Ayrıntılı liste: [docs/kurallar.md](docs/kurallar.md). Özet:
 - Relay sunucusu şifreleme kullanmaz (`ws://`). İnternet üzerinde açık
   kullanım için sunucuyu bir ters vekil (nginx/Caddy) arkasında `wss://`
   ile yayınlayın — bkz. [docs/sunucu.md](docs/sunucu.md).
+
+## Ekran görüntüleri
+
+| Ana menü | Mobil (854×480) |
+|---|---|
+| ![Ana menü](docs/ekran-goruntuleri/ana-menu.png) | ![Mobil](docs/ekran-goruntuleri/mobil.png) |
+
+Görüntüler şu komutla tazelenir:
+
+```bash
+xvfb-run -a godot --path . --script res://tools/capture_screens.gd \
+    --rendering-driver opengl3 --resolution 1280x720 -- --out /tmp/okey
+```
 
 ## Mimari
 

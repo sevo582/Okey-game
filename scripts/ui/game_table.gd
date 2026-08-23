@@ -251,7 +251,7 @@ func _layout() -> void:
 	]
 	# Koltuk panelleri: masanin kenarlarinda
 	var panel_positions: Array[Vector2] = [
-		Vector2(28.0, view_size.y - RACK_HEIGHT - 96.0),                    # alt (ben)
+		Vector2(28.0, view_size.y - RACK_HEIGHT - SeatPanel.PANEL_SIZE.y - 24.0),  # alt (ben)
 		Vector2(view_size.x - SeatPanel.PANEL_SIZE.x - 28.0, view_size.y * 0.34),  # sag
 		Vector2(view_size.x * 0.5 - SeatPanel.PANEL_SIZE.x * 0.5, 66.0),    # ust
 		Vector2(28.0, view_size.y * 0.34),                                  # sol
