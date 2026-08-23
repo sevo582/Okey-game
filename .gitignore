@@ -1,0 +1,15 @@
+# Godot 4 tarafindan uretilen gecici dosyalar
+.godot/
+.import/
+export.cfg
+export_presets.cfg
+*.translation
+
+# Disa aktarilan yapilar
+build/
+export/
+*.tmp
+
+# Isletim sistemi
+.DS_Store
+Thumbs.db

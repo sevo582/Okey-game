@@ -1,0 +1,43 @@
+; Okey — Godot 4 projesi
+; Bu dosya motorun proje ayarlarini tutar (otomatik yuklenen singleton'lar,
+; pencere/olcekleme ayarlari, render yontemi ve girdi eylemleri).
+
+config_version=5
+
+[application]
+
+config/name="Okey"
+config/description="Klasik Turk Okey oyunu — tek oyunculu (yapay zeka) ve cevrim ici oda destegi."
+config/version="1.0.0"
+run/main_scene="res://scenes/ui/main_menu.tscn"
+config/features=PackedStringArray("4.3", "GL Compatibility")
+config/icon="res://icon.svg"
+boot_splash/show_image=false
+
+[autoload]
+
+GameSettings="*res://scripts/autoload/game_settings.gd"
+AudioManager="*res://scripts/autoload/audio_manager.gd"
+SceneRouter="*res://scripts/autoload/scene_router.gd"
+Net="*res://scripts/net/network_client.gd"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/size/window_width_override=1280
+window/size/window_height_override=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=1
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=true
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/canvas_textures/default_texture_filter=2
+anti_aliasing/quality/msaa_2d=1
