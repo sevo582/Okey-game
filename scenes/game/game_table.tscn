@@ -1,0 +1,17 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/game_table.gd" id="1_table"]
+
+; Masa duzeni tamamen `game_table.gd` icinde kurulur: koltuk panelleri, deste,
+; atilan tas yiginlari ve istaka ekran oranina gore hesaplanarak yerlestirilir.
+; Boylece ayni sahne hem genis bilgisayar ekraninda hem de telefonda dogru
+; calisir.
+
+[node name="GameTable" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_table")
