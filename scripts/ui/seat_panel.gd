@@ -7,6 +7,9 @@ class_name SeatPanel
 extends Control
 
 const PANEL_SIZE: Vector2 = Vector2(196, 104)
+## Dar ekranlarda ve yerel oyuncu icin kullanilan kucuk kip
+## (kendi taslarimizi zaten istakada gordugumuz icin yelpazeye gerek yok).
+const COMPACT_SIZE: Vector2 = Vector2(172, 58)
 ## Panelin altinda gosterilen kucuk kapali taslarin olculeri.
 const MINI_TILE: Vector2 = Vector2(11, 20)
 const MINI_STEP: float = 12.0
@@ -16,27 +19,44 @@ var is_active: bool = false
 var is_connected_player: bool = true
 var is_ai: bool = false
 var tile_count: int = 0
+var compact: bool = false
 
 var _name_label: Label
 var _detail_label: Label
 var _pulse: float = 0.0
 
 func _ready() -> void:
-	custom_minimum_size = PANEL_SIZE
-	size = PANEL_SIZE
+	_apply_size()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_build()
 	set_process(true)
 
+## Panelin kucuk kipte olup olmadigini ayarlar.
+func set_compact(value: bool) -> void:
+	if compact == value:
+		return
+	compact = value
+	_apply_size()
+	if _name_label != null:
+		_name_label.add_theme_font_size_override("font_size", 14 if compact else 17)
+		_detail_label.position = Vector2(12, 30) if compact else Vector2(14, 36)
+		_detail_label.add_theme_font_size_override("font_size", 12 if compact else 14)
+	queue_redraw()
+
+func _apply_size() -> void:
+	var target: Vector2 = COMPACT_SIZE if compact else PANEL_SIZE
+	custom_minimum_size = target
+	size = target
+
 func _build() -> void:
 	_name_label = Label.new()
-	_name_label.position = Vector2(14, 10)
-	_name_label.add_theme_font_size_override("font_size", 17)
+	_name_label.position = Vector2(12, 8) if compact else Vector2(14, 10)
+	_name_label.add_theme_font_size_override("font_size", 14 if compact else 17)
 	add_child(_name_label)
 
 	_detail_label = Label.new()
-	_detail_label.position = Vector2(14, 36)
-	_detail_label.add_theme_font_size_override("font_size", 14)
+	_detail_label.position = Vector2(12, 30) if compact else Vector2(14, 36)
+	_detail_label.add_theme_font_size_override("font_size", 12 if compact else 14)
 	_detail_label.add_theme_color_override("font_color", UiTheme.TEXT_DIM)
 	add_child(_detail_label)
 
@@ -90,9 +110,12 @@ func _draw() -> void:
 	var strip := StyleBoxFlat.new()
 	strip.bg_color = strip_color
 	strip.set_corner_radius_all(3)
-	draw_style_box(strip, Rect2(Vector2(5, 12), Vector2(4, size.y - 40)))
+	var strip_margin: float = 10.0 if compact else 12.0
+	draw_style_box(strip, Rect2(Vector2(5, strip_margin),
+		Vector2(4, size.y - strip_margin * 2.0 - (0.0 if compact else 16.0))))
 
-	_draw_mini_tiles()
+	if not compact:
+		_draw_mini_tiles()
 
 ## Oyuncunun elindeki tas sayisini kucuk kapali taslarla gosterir —
 ## masaya gercek bir istaka hissi verir.

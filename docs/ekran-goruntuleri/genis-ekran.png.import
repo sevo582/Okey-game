@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://di8d35l73sd1g"
-path="res://.godot/imported/mobil.png-123310d2be5de2ff366f33c4079812c6.ctex"
+uid="uid://cdquqhb745bbb"
+path="res://.godot/imported/genis-ekran.png-65d2f85f9751ae0f78af520071cdd7b8.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://docs/ekran-goruntuleri/mobil.png"
-dest_files=["res://.godot/imported/mobil.png-123310d2be5de2ff366f33c4079812c6.ctex"]
+source_file="res://docs/ekran-goruntuleri/genis-ekran.png"
+dest_files=["res://.godot/imported/genis-ekran.png-65d2f85f9751ae0f78af520071cdd7b8.ctex"]
 
 [params]
 

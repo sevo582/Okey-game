@@ -46,6 +46,18 @@ Bu ayrım çevrim içi oyunda **gizli bilginin sızmamasını** garanti eder.
 Taşlar, masa ve paneller tamamen `_draw()` ile çizilir — projede tek bir görsel
 dosyası bile yoktur, bu yüzden her çözünürlükte keskin görünür.
 
+**Istaka**, gerçeğindeki gibi **2 satır × 13 sütunluk bir yuva ızgarasıdır**.
+Taşlar istenen yuvaya konabilir ve aralarında boşluk bırakılabilir; böylece
+oyuncu perlerini gruplayarak dizer. Dolu bir yuvaya bırakılan taş için satırdaki
+taşlar en yakın boşluğa doğru kaydırılır, satır doluysa iki taş yer değiştirir.
+Elin düzeni el boyunca korunur; yeni el dağıtıldığında taşlar iki sıraya eşit
+bölünerek yeniden dizilir.
+
+**Yerleşim**, ekranın en-boy oranına göre hesaplanır: üst panel ile ıstaka
+arasında kalan "masa şeridi" bulunur, deste bu şeridin merkezine oturur ve
+atılan taş yığınları çevresine dizilir. Şerit darsa merkez öğeleri oranlı olarak
+küçültülür — böylece 4:3'ten 19.5:9'a kadar tüm oranlarda masa bozulmaz.
+
 ## Çevrim içi veri akışı
 
 ```

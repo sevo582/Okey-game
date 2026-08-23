@@ -6,7 +6,8 @@ Tek oyunculu (yapay zekaya karşı) ve **oda kodu ile çevrim içi** oynanabilir
 - 106 taş, 4 oyuncu, gerçek kurallar (gösterge/okey, sahte okey, per kontrolü,
   7 çift ile bitiş, okey atarak bitişte çift puan)
 - Üç zorluk seviyesinde yapay zeka
-- Sürükle-bırak ile dizilebilen ıstaka, akıcı animasyonlar
+- Gerçek ıstaka gibi **iki sıralı**, sürükle-bırak ile dizilebilen tas rafı
+- Akıcı animasyonlar (dağıtma, çekme, atma)
 - Oda oluştur / koda göre katıl, 4 oyuncu tamamlanınca otomatik başlama
 - Bağlantı koparsa aynı koltuğa geri dönebilme
 - Harici görsel/ses dosyası yok: taşlar, masa ve ses efektleri kod ile üretilir
@@ -38,7 +39,7 @@ Tek oyunculu mod için sunucuya gerek yoktur; **Tek Oyuncu** düğmesi yeterlidi
 |---|---|
 | Taş çekmek | Ortadaki desteye ya da **solunuzdaki** oyuncunun taş yığınına dokunun |
 | Taş atmak | Taşı seçip yukarı sürükleyin, seçili taşa tekrar dokunun ya da **Taşı At** düğmesini kullanın |
-| Sıralamak | Taşları sürükleyip bırakın; **Sırala** düğmesi perleri öne alarak otomatik dizer |
+| Sıralamak | Taşları **iki sıralı ıstakada** sürükleyip bırakın; **Sırala** düğmesi perleri öne alarak otomatik dizer |
 | İpucu | **İpucu** düğmesi tamamlanmış perleri yeşil, bitirici taşı altın çerçeveyle gösterir |
 
 Masa gerçek bir Okey masası gibi düzenlenir: siz her zaman **alttasınız**,
@@ -105,7 +106,7 @@ Her dosyanın görevi:
 |---|---|
 | `ui_theme.gd` | Tüm renk paleti ve arayüz biçimleri (tek noktadan yönetim) |
 | `tile_view.gd` | Tek bir taşın çizimi: sayı, nokta, okey rozeti, kapalı yüz, vurgular |
-| `tile_rack.gd` | Istaka: dizilim, sürükle-bırak sıralama, seçme ve atma |
+| `tile_rack.gd` | Istaka: **2 sıra × 13 yuvalı** ızgara, sürükle-bırak sıralama, seçme ve atma |
 | `table_background.gd` | Masa zemini: ahşap çerçeve, yeşil çuha, merkez halesi |
 | `seat_panel.gd` | Oyuncu paneli: ad, puan, taş sayısı, sıra ışığı, bağlantı durumu |
 | `deck_view.gd` | Ortadaki deste ve gösterge taşı |
@@ -140,6 +141,7 @@ Her dosyanın görevi:
 | `test_framework.gd` | Küçük test çerçevesi (bağımlılık yok) |
 | `run_tests.gd` | Birim testlerini bulup çalıştıran koşucu |
 | `test_tiles.gd` / `test_rules.gd` / `test_validator.gd` / `test_engine.gd` / `test_ai.gd` | Taş, kural, per, motor ve yapay zeka testleri |
+| `test_rack.gd` | Istakanın yuva mantığı: iki sıraya bölme, düzenin korunması, kaydırma |
 | `run_smoke.gd` | Uçtan uca test: gerçek sahne ağacında tam eller oynanır |
 | `run_net_test.gd` | Oda protokolü testi (sunucu + istemciler aynı süreçte) |
 | `run_online_test.gd` | Çevrim içi oyun testi: host + uzak oyuncu + yapay zeka |
@@ -161,7 +163,7 @@ Dört aşama çalışır ve hepsi geçmezse çıkış kodu 1 olur:
 
 | Aşama | Ne doğrular |
 |---|---|
-| Birim testleri | 2265 kontrol: taş modeli, kurallar, per doğrulama, motor, yapay zeka |
+| Birim testleri | 2295 kontrol: taş modeli, kurallar, per doğrulama, motor, yapay zeka, ıstaka |
 | Duman testi | Arayüz + oturum + motor + yapay zekanın birlikte tam el oynaması |
 | Oda protokolü | Oda oluşturma/katılma, doluluk, mesaj iletimi, yeniden bağlanma |
 | Çevrim içi oyun | Host otoritesi, gizli el gizliliği, kural dışı hamlenin reddi |
@@ -197,9 +199,9 @@ Ayrıntılı liste: [docs/kurallar.md](docs/kurallar.md). Özet:
 
 ## Ekran görüntüleri
 
-| Ana menü | Mobil (854×480) |
+| Ana menü | Geniş telefon (19.5:9) |
 |---|---|
-| ![Ana menü](docs/ekran-goruntuleri/ana-menu.png) | ![Mobil](docs/ekran-goruntuleri/mobil.png) |
+| ![Ana menü](docs/ekran-goruntuleri/ana-menu.png) | ![Geniş ekran](docs/ekran-goruntuleri/genis-ekran.png) |
 
 Görüntüler şu komutla tazelenir:
 

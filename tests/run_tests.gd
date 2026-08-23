@@ -8,7 +8,20 @@
 ## Basarisiz test varsa cikis kodu 1 olur (CI icin uygundur).
 extends SceneTree
 
-func _initialize() -> void:
+var _finished: bool = false
+
+## Testler ILK KAREDE calistirilir, `_initialize()` icinde degil:
+## otomatik yuklenen tekiller (`GameSettings`, `AudioManager` ...) ancak ana
+## dongu kurulduktan sonra kaydedilir. Boylece bunlara basvuran betikler
+## (ornegin arayuz bilesenleri) testlerde de yuklenebilir.
+func _process(_delta: float) -> bool:
+	if _finished:
+		return true
+	_finished = true
+	_run_all_tests()
+	return true
+
+func _run_all_tests() -> void:
 	var total_passed: int = 0
 	var total_failed: int = 0
 	var all_failures: Array[String] = []

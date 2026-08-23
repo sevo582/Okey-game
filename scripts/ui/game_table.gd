@@ -15,10 +15,19 @@
 ## tasi alabilir — gercek masadaki duzenin aynisi.
 extends Control
 
-const RACK_HEIGHT: float = 132.0
-const RACK_MARGIN: float = 18.0
+const RACK_MARGIN: float = 14.0
 const FLIGHT_TIME: float = 0.3
 const DEAL_STAGGER: float = 0.035
+## Merkez sutununun (ust yigin + deste + alt yigin) tasarim yuksekligi.
+## Ekran kisaysa bu sutun oranli olarak kucultulur.
+const CENTER_COLUMN_HEIGHT: float = 332.0
+## Panellerin kucuk kipe gectigi ekran yuksekligi.
+const COMPACT_HEIGHT_LIMIT: float = 640.0
+
+## Istaka yuksekligi ekran boyutuna gore hesaplanir (iki sira tas sigar).
+var _rack_height: float = 200.0
+## Yeni el basladiginda istaka duzeni bastan kurulur.
+var _reset_rack_layout: bool = true
 
 var session: GameSession = null
 
@@ -49,12 +58,13 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	_build_ui()
 	resized.connect(_layout)
+	# Once oturum KURULUR (baslatilmaz), sonra duzen hesaplanir: boylece
+	# dagitim animasyonu dogru konumlardan (deste, koltuklar) yola cikar.
+	_create_session()
 	_layout()
-	# Oturum bir kare sonra baslatilir: boylece dagitim animasyonu dogru
-	# konumlardan (deste, koltuklar) yola cikar.
 	await get_tree().process_frame
 	_layout()
-	_start_session()
+	session.start_game()
 
 func _exit_tree() -> void:
 	if session != null:
@@ -65,7 +75,8 @@ func _exit_tree() -> void:
 # ---------------------------------------------------------------------------
 
 ## Sahneye gecerken verilen bilgiye gore yerel ya da cevrim ici oturum kurar.
-func _start_session() -> void:
+## Oyunu baslatmaz — baslatma, duzen hesaplandiktan sonra yapilir.
+func _create_session() -> void:
 	var data: Dictionary = SceneRouter.take_payload()
 	var mode: String = String(data.get("mode", "local"))
 
@@ -88,7 +99,6 @@ func _start_session() -> void:
 	session.round_over.connect(_on_round_over)
 	session.match_over.connect(_on_match_over)
 	session.notice.connect(_on_notice)
-	session.start_game()
 
 func _build_ui() -> void:
 	_background = TableBackground.new()
@@ -156,7 +166,17 @@ func _build_hud() -> void:
 	_toast_label = Label.new()
 	_toast_label.add_theme_font_size_override("font_size", 17)
 	_toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_toast_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_toast_label.modulate.a = 0.0
+	# Masa uzerinde okunakli kalmasi icin koyu, yuvarlak zemin.
+	var toast_box := StyleBoxFlat.new()
+	toast_box.bg_color = Color(0, 0, 0, 0.72)
+	toast_box.set_corner_radius_all(10)
+	toast_box.content_margin_left = 16
+	toast_box.content_margin_right = 16
+	toast_box.content_margin_top = 6
+	toast_box.content_margin_bottom = 6
+	_toast_label.add_theme_stylebox_override("normal", toast_box)
 	_hud.add_child(_toast_label)
 
 	# Ust sag kose butonlari
@@ -231,61 +251,105 @@ func _build_overlay() -> void:
 # ---------------------------------------------------------------------------
 
 ## Ekran boyutuna gore tum ogeleri yerlestirir.
+##
+## Duzen su siraya gore kurulur:
+##   1. Istaka (alt serit) — iki sira tas sigacak yukseklikte
+##   2. Koltuk panelleri — dar ekranlarda kucuk kipe geceR
+##   3. Ortadaki "masa seridi": ust panel ile istaka arasinda kalan alan.
+##      Deste bu seridin merkezine, atilan tas yiginlari cevresine dizilir.
+##      Serit dar kalirsa merkez ogeleri oranli olarak kucultulur.
 func _layout() -> void:
 	var view_size: Vector2 = size
-	if view_size.x <= 0.0:
+	if view_size.x <= 0.0 or session == null:
 		return
-	var center: Vector2 = Vector2(view_size.x * 0.5, (view_size.y - RACK_HEIGHT) * 0.5 + 10.0)
 
-	# Deste ve gosterge — masanin ortasi
-	_deck_view.position = center - _deck_view.size * 0.5
+	# 1) Istaka
+	_rack_height = clampf(view_size.y * 0.33, 150.0, 230.0)
+	_rack.position = Vector2(RACK_MARGIN, view_size.y - _rack_height - RACK_MARGIN)
+	_rack.size = Vector2(view_size.x - RACK_MARGIN * 2.0, _rack_height)
 
-	# Atilan tas yiginlari: her koltuk kendi tarafinda
-	var offset_x: float = minf(view_size.x * 0.20, 260.0)
-	var offset_y: float = minf(view_size.y * 0.17, 130.0)
-	var pile_offsets: Array[Vector2] = [
-		Vector2(0, offset_y + 26.0),    # alt (ben)
-		Vector2(offset_x, 0),           # sag
-		Vector2(0, -offset_y - 26.0),   # ust
-		Vector2(-offset_x, 0),          # sol
-	]
-	# Koltuk panelleri: masanin kenarlarinda
-	var panel_positions: Array[Vector2] = [
-		Vector2(28.0, view_size.y - RACK_HEIGHT - SeatPanel.PANEL_SIZE.y - 24.0),  # alt (ben)
-		Vector2(view_size.x - SeatPanel.PANEL_SIZE.x - 28.0, view_size.y * 0.34),  # sag
-		Vector2(view_size.x * 0.5 - SeatPanel.PANEL_SIZE.x * 0.5, 66.0),    # ust
-		Vector2(28.0, view_size.y * 0.34),                                  # sol
+	# 2) Paneller (yerel oyuncunun paneli her zaman kucuk: taslari istakada)
+	var compact: bool = view_size.y < COMPACT_HEIGHT_LIMIT
+	for seat in range(OkeyRules.PLAYER_COUNT):
+		_seats[seat].set_compact(compact or _view_index(seat) == 0)
+
+	# 3) Masa seridi
+	var top_panel: SeatPanel = _seats[_seat_at_view(2)]
+	var band_top: float = 46.0 + top_panel.size.y + 12.0
+	var band_bottom: float = _rack.position.y - 10.0
+	var band_center: float = (band_top + band_bottom) * 0.5
+	var band_height: float = maxf(120.0, band_bottom - band_top)
+	var center_scale: float = clampf(band_height / CENTER_COLUMN_HEIGHT, 0.6, 1.0)
+	var center_x: float = view_size.x * 0.5
+
+	# Deste + gosterge
+	_deck_view.scale = Vector2(center_scale, center_scale)
+	var deck_size: Vector2 = DeckView.VIEW_SIZE * center_scale
+	_deck_view.position = Vector2(center_x - deck_size.x * 0.5, band_center - deck_size.y * 0.5)
+
+	# Atilan tas yiginlari desteyi cevreler
+	var pile_size: Vector2 = DiscardPileView.VIEW_SIZE * center_scale
+	var offset_y: float = deck_size.y * 0.5 + 12.0 * center_scale + pile_size.y * 0.5
+	var offset_x: float = minf(view_size.x * 0.24, 250.0)
+	var pile_centers: Array[Vector2] = [
+		Vector2(center_x, band_center + offset_y),   # alt (ben)
+		Vector2(center_x + offset_x, band_center),   # sag
+		Vector2(center_x, band_center - offset_y),   # ust
+		Vector2(center_x - offset_x, band_center),   # sol
 	]
 
 	for seat in range(OkeyRules.PLAYER_COUNT):
 		var view_index: int = _view_index(seat)
-		_piles[seat].position = center + pile_offsets[view_index] - _piles[seat].size * 0.5
-		_seats[seat].position = panel_positions[view_index]
+		var pile: DiscardPileView = _piles[seat]
+		pile.scale = Vector2(center_scale, center_scale)
+		pile.position = pile_centers[view_index] - pile_size * 0.5
+		_seats[seat].position = _panel_position(view_index, _seats[seat].size, view_size, band_center)
 
-	# Istaka — ekranin alti
-	_rack.position = Vector2(RACK_MARGIN, view_size.y - RACK_HEIGHT - RACK_MARGIN * 0.5)
-	_rack.size = Vector2(view_size.x - RACK_MARGIN * 2.0, RACK_HEIGHT)
+	_layout_hud(view_size, band_center)
 
-	# HUD
-	_status_label.position = Vector2(view_size.x * 0.5 - 300.0, 20.0)
+## Bir koltuk panelinin ekrandaki yeri.
+func _panel_position(view_index: int, panel_size: Vector2, view_size: Vector2, band_center: float) -> Vector2:
+	match view_index:
+		0:  # alt — istakanin hemen ustunde
+			return Vector2(RACK_MARGIN + 6.0, _rack.position.y - panel_size.y - 8.0)
+		1:  # sag
+			return Vector2(view_size.x - panel_size.x - 24.0, band_center - panel_size.y * 0.5)
+		2:  # ust
+			return Vector2(view_size.x * 0.5 - panel_size.x * 0.5, 46.0)
+		_:  # sol
+			return Vector2(24.0, band_center - panel_size.y * 0.5)
+
+## Ust serit, ipucu, bildirim ve dugmelerin yerlesimi.
+func _layout_hud(view_size: Vector2, band_center: float) -> void:
+	_round_label.position = Vector2(26.0, 18.0)
+	# Ipucu metni sol ustte, tur bilgisinin altinda durur (ust panelle cakismaz).
+	_hint_label.position = Vector2(26.0, 42.0)
+	_hint_label.size = Vector2(320, 20)
+	_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+
+	_status_label.position = Vector2(view_size.x * 0.5 - 300.0, 14.0)
 	_status_label.size = Vector2(600, 28)
-	_hint_label.position = Vector2(view_size.x * 0.5 - 300.0, 48.0)
-	_hint_label.size = Vector2(600, 22)
-	_toast_label.position = Vector2(view_size.x * 0.5 - 300.0, view_size.y * 0.5 - 140.0)
-	_toast_label.size = Vector2(600, 26)
-	var buttons: Control = _hud.get_node("TopButtons")
-	buttons.position = Vector2(view_size.x - 300.0, 18.0)
-	buttons.size = Vector2(280, 40)
-	_discard_button.position = Vector2(view_size.x - 150.0, view_size.y - RACK_HEIGHT - 74.0)
-	_discard_button.size = Vector2(120, 44)
 
-	_overlay.position = Vector2(view_size.x * 0.5 - 260.0, view_size.y * 0.5 - 130.0)
-	_overlay.size = Vector2(520, 260)
+	# Bildirim masanin ortasinda, okunakli olmasi icin koyu zeminle gosterilir.
+	_toast_label.position = Vector2(view_size.x * 0.5 - 260.0, band_center - 24.0)
+	_toast_label.size = Vector2(520, 34)
+
+	var buttons: Control = _hud.get_node("TopButtons")
+	buttons.position = Vector2(view_size.x - 300.0, 14.0)
+	buttons.size = Vector2(280, 40)
+
+	_discard_button.size = Vector2(120, 42)
+	_discard_button.position = Vector2(view_size.x - 146.0, _rack.position.y - 52.0)
 
 ## Koltugun ekrandaki yerini verir (0 alt, 1 sag, 2 ust, 3 sol).
 func _view_index(seat: int) -> int:
 	var local: int = session.local_seat if session != null else 0
 	return (seat - local + OkeyRules.PLAYER_COUNT) % OkeyRules.PLAYER_COUNT
+
+## Ekrandaki bir yerde hangi koltugun oturdugunu verir (`_view_index` tersi).
+func _seat_at_view(view_index: int) -> int:
+	var local: int = session.local_seat if session != null else 0
+	return (local + view_index) % OkeyRules.PLAYER_COUNT
 
 # ---------------------------------------------------------------------------
 # Oturum sinyalleri
@@ -321,7 +385,10 @@ func _on_state_updated(state: Dictionary) -> void:
 	_update_hint()
 
 func _on_hand_updated(new_hand: Array) -> void:
-	_rack.set_hand(new_hand, session.rules)
+	# Yeni el dagitildiginda taslar iki siraya esit bolunerek dizilir;
+	# el icinde ise oyuncunun kurdugu duzen korunur.
+	_rack.set_hand(new_hand, session.rules, _reset_rack_layout)
+	_reset_rack_layout = false
 	if not new_hand.has(_selected_tile):
 		_selected_tile = OkeyTile.INVALID_ID
 	_update_hint()
@@ -329,6 +396,7 @@ func _on_hand_updated(new_hand: Array) -> void:
 func _on_game_event(event: Dictionary) -> void:
 	match String(event.get("type", "")):
 		GameSession.EVENT_ROUND_START:
+			_reset_rack_layout = true
 			_overlay.visible = false
 			_toast("Yeni el basladi — Gosterge: %s" % OkeyTile.id_to_string(int(event.get("indicator", -1))))
 		GameSession.EVENT_DEAL:
@@ -434,7 +502,7 @@ func _on_sort_pressed() -> void:
 	leftovers.sort_custom(OkeyTile.compare_ids)
 	ordered.append_array(leftovers)
 	session.set_hand_order(ordered)
-	_rack.set_hand(session.hand, session.rules)
+	_rack.set_hand(session.hand, session.rules, true)
 
 func _on_hint_toggled(enabled: bool) -> void:
 	_hint_enabled = enabled
@@ -530,9 +598,18 @@ func _show_overlay() -> void:
 ## Bir koltugun ekrandaki "el" konumu — animasyonlarin hedef noktasi.
 func _seat_anchor(seat: int) -> Vector2:
 	if seat == session.local_seat:
-		return Vector2(_rack.position.x + _rack.size.x * 0.5, _rack.position.y + 20.0)
+		return Vector2(_rack.position.x + _rack.size.x * 0.5, _rack.position.y + 24.0)
 	var panel: SeatPanel = _seats[seat]
 	return panel.position + panel.size * 0.5
+
+## Destenin merkezi — ucan taslarin cikis noktasi.
+func _deck_anchor() -> Vector2:
+	return _deck_view.position + DeckView.VIEW_SIZE * _deck_view.scale * 0.5
+
+## Bir yiginin merkezi.
+func _pile_anchor(seat: int) -> Vector2:
+	var pile: DiscardPileView = _piles[seat]
+	return pile.position + DiscardPileView.VIEW_SIZE * pile.scale * 0.5
 
 ## Ucan bir tas olusturur ve hedefe dogru hareket ettirir.
 func _fly_tile(tile_id: int, from_position: Vector2, to_position: Vector2,
@@ -559,7 +636,7 @@ func _fly_tile(tile_id: int, from_position: Vector2, to_position: Vector2,
 
 ## Dagitim animasyonu: taslar desteden oyunculara ucar.
 func _animate_deal() -> void:
-	var deck_center: Vector2 = _deck_view.position + Vector2(48, 50)
+	var deck_center: Vector2 = _deck_anchor()
 	var delay: float = 0.0
 	# Her oyuncuya sirayla, gorsel olarak hos bir ritimle dagit.
 	for round_index in range(4):
@@ -569,14 +646,14 @@ func _animate_deal() -> void:
 	AudioManager.play("tile")
 
 func _animate_draw(seat: int, tile_id: int, source: int) -> void:
-	var from_position: Vector2 = _deck_view.position + Vector2(48, 50)
+	var from_position: Vector2 = _deck_anchor()
 	if source == OkeyGameEngine.DrawSource.DISCARD:
 		var pile_seat: int = (seat + OkeyRules.PLAYER_COUNT - 1) % OkeyRules.PLAYER_COUNT
-		from_position = _piles[pile_seat].position
+		from_position = _pile_anchor(pile_seat)
 	var hidden: bool = tile_id == OkeyTile.INVALID_ID
 	_fly_tile(tile_id, from_position, _seat_anchor(seat), hidden)
 	AudioManager.play("draw")
 
 func _animate_discard(seat: int, tile_id: int) -> void:
-	_fly_tile(tile_id, _seat_anchor(seat), _piles[seat].position, false)
+	_fly_tile(tile_id, _seat_anchor(seat), _pile_anchor(seat), false)
 	AudioManager.play("discard")
