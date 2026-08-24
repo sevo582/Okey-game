@@ -57,6 +57,10 @@ var _drag_slot: int = -1
 var _drag_offset: Vector2 = Vector2.ZERO
 var _drag_start_position: Vector2 = Vector2.ZERO
 var _drag_moved: bool = false
+## Surukleme bittikten sonra gelen "birakma" olayi tiklama sayilmamalidir.
+## (Godot'ta `_input` GUI olaylarindan once isler: surukleme bittiginde tasin
+## kendi birakma olayi hemen ardindan gelir ve tiklama gibi gorunur.)
+var _suppress_click: bool = false
 
 ## Yuva dizisi nesne olusturulurken hazirlanir; boylece raf mantigi
 ## sahne agacina eklenmeden de (testlerde) kullanilabilir.
@@ -373,6 +377,7 @@ func _draw() -> void:
 func _on_tile_drag_started(view: TileView) -> void:
 	if not interactive:
 		return
+	_suppress_click = false
 	_drag_view = view
 	_drag_slot = _slot_of(view.tile_id)
 	_drag_start_position = view.position
@@ -382,7 +387,10 @@ func _on_tile_drag_started(view: TileView) -> void:
 	move_child(view, get_child_count() - 1)
 
 func _on_tile_pressed(view: TileView) -> void:
-	# Surukleme olmadiysa bu bir tiklamadir.
+	# Az once surukleme bittiyse bu birakma olayi tiklama degildir.
+	if _suppress_click:
+		_suppress_click = false
+		return
 	if _drag_moved or not interactive:
 		return
 	if view.tile_id == selected_tile and can_discard:
@@ -416,6 +424,7 @@ func _finish_drag() -> void:
 	if _drag_moved:
 		# Rafin ustune dogru cikarildiysa tasi at.
 		var lifted_out: bool = view.position.y + _tile_size.y * 0.6 < 0.0
+		_suppress_click = true
 		if lifted_out and can_discard and interactive:
 			_drag_moved = false
 			tile_discard_requested.emit(view.tile_id)

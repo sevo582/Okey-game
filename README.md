@@ -33,6 +33,21 @@ Tek oyunculu mod için sunucuya gerek yoktur; **Tek Oyuncu** düğmesi yeterlidi
 
 ---
 
+## Telefonda / tarayıcıda oynama
+
+Depoda **hazır web sürümü** vardır (`docs/oyna/`). GitHub Pages'i açtığınızda
+iPhone, Android ve masaüstü tarayıcılarda kurulum olmadan oynanır:
+
+> Settings → Pages → Source: *Deploy from a branch* → dal: bu dal, klasör: **`/docs`**
+> → adres: `https://sevo582.github.io/Okey-game/oyna/`
+
+Telefonu yan çevirin; **Paylaş → Ana Ekrana Ekle** ile tam ekran uygulama gibi
+çalışır. Ayrıntılar ve çevrim içi oyun için: [docs/iphone.md](docs/iphone.md).
+
+Yeniden derlemek için: `GODOT=/yol/godot ./build_web.sh`
+
+---
+
 ## Nasıl oynanır?
 
 | Eylem | Nasıl |
@@ -145,6 +160,13 @@ Her dosyanın görevi:
 | `run_smoke.gd` | Uçtan uca test: gerçek sahne ağacında tam eller oynanır |
 | `run_net_test.gd` | Oda protokolü testi (sunucu + istemciler aynı süreçte) |
 | `run_online_test.gd` | Çevrim içi oyun testi: host + uzak oyuncu + yapay zeka |
+
+### Yayınlama
+| Dosya | Görevi |
+|---|---|
+| `export_presets.cfg` | Web dışa aktarma ayarı (iOS Safari için tek iş parçacıklı) |
+| `build_web.sh` | Web sürümünü derleyip `docs/oyna/` klasörüne koyar |
+| `docs/oyna/` | Yayına hazır web sürümü (GitHub Pages ile sunulur) |
 
 ### `tools/`
 | Dosya | Görevi |

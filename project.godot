@@ -33,11 +33,16 @@ window/handheld/orientation=4
 
 [input_devices]
 
-pointing/emulate_touch_from_mouse=true
+; Dokunmatik ekranlarda (telefon/tablet) parmak hareketleri fare olaylarina
+; cevrilir; arayuzun tamami fare olaylariyla calistigi icin dokunmatik
+; kullanim ek kod gerektirmez.
+; NOT: Ters yon (`emulate_touch_from_mouse`) bilerek KAPALI birakildi;
+; ikisi birden acikken olaylar cift islenebilir.
+pointing/emulate_mouse_from_touch=true
+pointing/emulate_touch_from_mouse=false
 
 [rendering]
 
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 textures/canvas_textures/default_texture_filter=2
-anti_aliasing/quality/msaa_2d=1
